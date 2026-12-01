@@ -27,6 +27,7 @@ jobs:
           prerelease=""
           if [ "${{ matrix.channel }}" = "beta" ]; then prerelease="--prerelease=allow"; fi
           uv pip install $prerelease "pytest-homeassistant[bluetooth]" -r manifest-requirements.txt
-      # tests/unit replaces homeassistant.* with stubs at import time, so it needs its own process.
+      # tests/unit replaces homeassistant.* with stubs at import time, so it needs its own process,
+      # without the real-HA test harness (its fixtures patch modules the stubs replace).
       - run: uv run --no-project pytest
-      - run: uv run --no-project pytest tests/unit
+      - run: uv run --no-project pytest -p no:pytest_homeassistant tests/unit
